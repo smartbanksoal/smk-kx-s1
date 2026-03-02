@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif MPLB - HOTS</title>
+    <style>
+        /* Mengamankan halaman dari copy paste */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none; /* Anti Copy Paste */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+        }
+
+        header {
+            background-color: #ffffff99;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #333;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            flex: 1;
+            width: 90%;
+            max-width: 800px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .screen { display: none; }
+        .active { display: block; }
+
+        h1, h2, h3 { color: #4a4a4a; text-align: center; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; }
+        .form-group input { 
+            width: 100%; padding: 10px; border: 2px solid #ccc; 
+            border-radius: 8px; box-sizing: border-box; font-size: 1rem;
+        }
+
+        .btn {
+            display: block; width: 100%; padding: 12px;
+            border: none; border-radius: 8px;
+            font-size: 1.1rem; font-weight: bold; color: white;
+            cursor: pointer; margin-bottom: 15px; transition: 0.3s; text-decoration: none; text-align: center;
+            box-sizing: border-box;
+        }
+        .btn-primary { background: #4CAF50; }
+        .btn-primary:hover { background: #45a049; }
+        .btn-home { background: #ff9800; }
+        .btn-home:hover { background: #e68a00; }
+        .btn-nav { background: #2196F3; width: 48%; display: inline-block; }
+        .btn-nav:hover { background: #1976d2; }
+
+        .score-board {
+            text-align: center; font-size: 1.2rem; font-weight: bold;
+            color: #d32f2f; margin-bottom: 20px;
+        }
+
+        .question-img {
+            max-width: 100%; height: auto; border-radius: 8px; margin-bottom: 15px; display: none;
+        }
+        .img-desc { font-style: italic; color: #666; font-size: 0.9rem; text-align: center; margin-bottom: 15px; display: none; }
+
+        .options { display: grid; gap: 10px; }
+        .option-btn {
+            background: #f1f1f1; border: 2px solid #ddd; padding: 15px;
+            border-radius: 8px; font-size: 1rem; cursor: pointer; text-align: left; transition: 0.3s;
+        }
+        .option-btn:hover:not(:disabled) { background: #e0e0e0; border-color: #bbb; }
+        .option-btn.correct { background: #4CAF50 !important; color: white; border-color: #4CAF50; }
+        .option-btn.wrong { background: #f44336 !important; color: white; border-color: #f44336; }
+        .option-btn:disabled { cursor: not-allowed; }
+
+        .explanation {
+            margin-top: 20px; padding: 15px; background: #e3f2fd;
+            border-left: 5px solid #2196F3; border-radius: 4px; display: none;
+            font-size: 0.95rem; line-height: 1.5;
+        }
+
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; }
+
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .history-table th, .history-table td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        .history-table th { background-color: #f2f2f2; }
+
+        footer {
+            background-color: #1a1a1a; color: white; text-align: center; padding: 20px;
+            font-size: 0.9rem; margin-top: auto;
+        }
+        footer a { color: #4CAF50; text-decoration: none; font-weight: bold; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body oncontextmenu="return false;"> <header>Kode Soal: MPLB-K10-S1-B1-HOTS</header>
+
+    <div class="container">
+        <div id="login-screen" class="screen active">
+            <h2>Selamat Datang di Kuis MPLB</h2>
+            <div class="form-group">
+                <label for="student-name">Nama Lengkap</label>
+                <input type="text" id="student-name" placeholder="Masukkan nama Anda..." autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="student-class">Kelas</label>
+                <input type="text" id="student-class" placeholder="Masukkan kelas Anda (contoh: X MPLB 1)..." autocomplete="off">
+            </div>
+            
+            <button class="btn btn-primary" onclick="startQuiz()">Mulai Kuis</button>
+            <a href="../index.html" class="btn btn-home">Kembali ke Home</a>
+
+            <div style="margin-top: 30px;">
+                <h3>Riwayat Pencapaian Skor</h3>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Kelas</th>
+                            <th>Skor</th>
+                            <th>Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <div class="score-board">Skor Sementara: <span id="current-score">0</span></div>
+            
+            <h3 id="question-number">Soal 1 / 25</h3>
+            
+            <img id="q-image" class="question-img" src="" alt="Gambar Soal">
+            <div id="q-img-desc" class="img-desc"></div>
+
+            <p id="question-text" style="font-size: 1.1rem; line-height: 1.5; margin-bottom: 20px;"></p>
+            
+            <div class="options" id="options-container">
+                </div>
+
+            <div id="explanation-box" class="explanation"></div>
+
+            <div class="nav-buttons">
+                <button id="btn-prev" class="btn btn-nav" onclick="prevQuestion()" style="visibility: hidden;">Soal Sebelumnya</button>
+                <button id="btn-next" class="btn btn-nav" onclick="nextQuestion()" disabled>Soal Selanjutnya</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h2>Kuis Selesai!</h2>
+            <p style="text-align: center; font-size: 1.2rem;">Terima kasih, <span id="res-name"></span> dari <span id="res-class"></span>.</p>
+            <div class="score-board" style="font-size: 2.5rem; margin: 30px 0;">Skor Akhir: <span id="final-score">0</span> / 100</div>
+            <button class="btn btn-primary" onclick="location.reload()">Selesai & Kembali ke Awal</button>
+        </div>
+    </div>
+
+    <footer>
+        <span id="year"></span> Oleh: Dwi Endrasto<br>
+        Produk ini asli jika didapatkan/dibeli melalui <a href="https://lynk.id/smartbanksoal" target="_blank">https://lynk.id/smartbanksoal</a>
+    </footer>
+
+    <script>
+        // Set Year Automatically
+        document.getElementById('year').innerText = '@' + new Date().getFullYear();
+
+        // Database Soal
+        // Aturan: 25 Soal, 5 bergambar, pilihan jawaban persis 4 kata, HOTS, MPLB Kelas 10.
+        const sourceQuestions = [
+            {
+                img: "gambar/tata-ruang-terbuka.jpg",
+                imgDesc: "Gambar tata ruang kantor terbuka",
+                text: "Berdasarkan gambar tata ruang terbuka tersebut, analisis kelemahan utamanya dalam manajemen perkantoran!",
+                options: ["Mengurangi privasi kerja individu", "Meningkatkan interaksi antar divisi", "Mempermudah pengawasan oleh manajer", "Menghemat biaya pembuatan sekat"],
+                answer: "Mengurangi privasi kerja individu",
+                explanation: "Tata ruang terbuka memudahkan komunikasi, namun kelemahan utamanya adalah menghilangkan batas privasi untuk konsentrasi."
+            },
+            {
+                text: "Sistem arsip digital perusahaan mengalami kerusakan parah. Apa tindakan preventif paling tepat?",
+                options: ["Melakukan pencadangan data berkala", "Mengganti komputer dengan baru", "Memecat staf bagian teknis", "Kembali menggunakan arsip fisik"],
+                answer: "Melakukan pencadangan data berkala",
+                explanation: "Tindakan preventif (pencegahan) terbaik untuk kegagalan sistem digital adalah backup atau pencadangan rutin."
+            },
+            {
+                text: "Seorang pelanggan marah dan meninggalkan komplain di media sosial perusahaan. Bagaimana penanganan terbaiknya?",
+                options: ["Merespon cepat dan solutif", "Menghapus komentar negatif tersebut", "Mengabaikan karena tidak penting", "Membalas dengan bahasa kasar"],
+                answer: "Merespon cepat dan solutif",
+                explanation: "Layanan prima menuntut perusahaan menghadapi keluhan publik dengan empati dan solusi secepat mungkin."
+            },
+            {
+                text: "Terjadi kelangkaan bahan baku secara global yang menghambat supply chain. Apa solusi strategisnya?",
+                options: ["Mencari pemasok alternatif segera", "Menghentikan total proses produksi", "Menunggu hingga stok tersedia", "Menaikkan harga jual produk"],
+                answer: "Mencari pemasok alternatif segera",
+                explanation: "Dalam SCM, rantai pasok tidak boleh berhenti lama; mencari vendor/pemasok alternatif adalah langkah mitigasi risiko."
+            },
+            {
+                text: "Karyawan melihat kabel listrik mesin fotokopi mulai mengelupas. Apa tindakan K3 yang benar?",
+                options: ["Segera melapor ke teknisi", "Membiarkan sampai benar-benar putus", "Memperbaiki sendiri tanpa alat", "Menutupinya dengan selotip kertas"],
+                answer: "Segera melapor ke teknisi",
+                explanation: "Bahaya kelistrikan memerlukan penanganan ahli. Melaporkan adalah tindakan K3 untuk menghindari kecelakaan kerja."
+            },
+            {
+                img: "gambar/meja-berantakan.jpg",
+                imgDesc: "Gambar meja kerja yang dipenuhi tumpukan kertas dan barang pribadi",
+                text: "Berdasarkan gambar meja tersebut, prinsip 5R manakah yang paling awal dilanggar oleh karyawan?",
+                options: ["Tidak menerapkan prinsip ringkas", "Mengabaikan kebiasaan sikap rajin", "Kurang menjaga tahap rawat", "Lupa melakukan jadwal resik"],
+                answer: "Tidak menerapkan prinsip ringkas",
+                explanation: "Barang menumpuk menandakan tidak ada pemisahan antara barang yang diperlukan dan tidak diperlukan (Ringkas)."
+            },
+            {
+                text: "Banyak staf admin mengeluh nyeri punggung setiap sore. Evaluasi ergonomi K3 apa yang tepat?",
+                options: ["Kursi tidak mendukung postur", "Pencahayaan ruangan terlalu redup", "Suhu pendingin sangat dingin", "Jam kerja terlalu jam pendek"],
+                answer: "Kursi tidak mendukung postur",
+                explanation: "Nyeri punggung berkaitan langsung dengan fasilitas fisik (kursi/meja) yang tidak memenuhi standar ergonomi."
+            },
+            {
+                text: "Vendor langganan tiba-tiba menaikkan harga pengiriman secara drastis. Keputusan SCM terbaik adalah?",
+                options: ["Melakukan negosiasi kontrak ulang", "Langsung memutus kontrak sepihak", "Membayar berapapun yang diminta", "Mengurangi kualitas layanan bisnis"],
+                answer: "Melakukan negosiasi kontrak ulang",
+                explanation: "Manajemen rantai pasok mementingkan kemitraan, sehingga negosiasi adalah langkah pertama sebelum mencari vendor baru."
+            },
+            {
+                text: "Bocornya dokumen rahasia klien ke publik mencoreng layanan bisnis. Apa evaluasi utama bagi manajer?",
+                options: ["Perketat akses ruang arsip", "Biarkan menjadi rahasia umum", "Salahkan seluruh staf kantor", "Publikasikan semua data sekalian"],
+                answer: "Perketat akses ruang arsip",
+                explanation: "Kebocoran informasi berarti sistem manajemen arsip tidak aman; akses fisik dan digital harus dibatasi."
+            },
+            {
+                text: "Sistem antrean manual membuat pelanggan layanan bisnis kelelahan berdiri. Strategi perbaikan yang efisien?",
+                options: ["Memasang mesin antrean otomatis", "Meminta pelanggan pulang dahulu", "Menambah petugas layanan pelanggan", "Mengurangi jam operasional kantor"],
+                answer: "Memasang mesin antrean otomatis",
+                explanation: "Digitalisasi layanan (mesin antrean/aplikasi) meningkatkan efisiensi dan kenyamanan pelanggan."
+            },
+            {
+                img: "gambar/gudang-penuh.jpg",
+                imgDesc: "Gambar tumpukan kardus barang menumpuk tak beraturan di depan pintu gudang",
+                text: "Gambar tersebut menunjukkan *bottleneck* dalam manajemen rantai pasok. Apa kesimpulan utamanya?",
+                options: ["Distribusi barang tidak lancar", "Produksi barang terlalu lambat", "Permintaan pasar sangat tinggi", "Kualitas bahan baku rendah"],
+                answer: "Distribusi barang tidak lancar",
+                explanation: "Barang jadi yang menumpuk di gudang menunjukkan proses aliran keluar (distribusi logistik) sedang terhambat."
+            },
+            {
+                text: "Saat bekerja, staf melihat percikan api dari komputer. Langkah darurat pertama sesuai prosedur K3?",
+                options: ["Menggunakan APAR sesuai prosedur", "Berteriak panik keliling kantor", "Menyelamatkan barang pribadi dahulu", "Menunggu petugas pemadam datang"],
+                answer: "Menggunakan APAR sesuai prosedur",
+                explanation: "Api kecil kelas C (elektrikal) harus segera dipadamkan menggunakan Alat Pemadam Api Ringan (APAR)."
+            },
+            {
+                text: "Divisi pengadaan diminta menerapkan konsep Ringkas dalam 5R. Tindakan apa yang paling mencerminkan hal tersebut?",
+                options: ["Membeli sesuai kebutuhan pokok", "Menumpuk stok barang berlebihan", "Membuang semua sisa barang", "Menyembunyikan barang milik teman"],
+                answer: "Membeli sesuai kebutuhan pokok",
+                explanation: "Ringkas (Seiri) berarti menyingkirkan yang tidak perlu. Dalam pengadaan, ini berarti tidak membeli barang tidak penting."
+            },
+            {
+                text: "Selama tiga bulan berturut-turut, target layanan bisnis gagal tercapai. Evaluasi fungsi manajemen yang tepat?",
+                options: ["Menganalisis hambatan proses kerja", "Memberi sanksi semua karyawan", "Menurunkan standar kualitas produk", "Menutup perusahaan secara sepihak"],
+                answer: "Menganalisis hambatan proses kerja",
+                explanation: "Controlling atau pengawasan bertujuan mencari akar masalah dan solusi, bukan sekadar menghukum."
+            },
+            {
+                text: "Sebuah bank mengganti teller fisik dengan mesin setor tunai mandiri (self-service). Dampak positif manajerialnya?",
+                options: ["Mengurangi beban biaya operasional", "Menambah jumlah antrean fisik", "Menurunkan tingkat kepuasan pelanggan", "Mempersulit proses transaksi harian"],
+                answer: "Mengurangi beban biaya operasional",
+                explanation: "Otomatisasi layanan mandiri secara jangka panjang memotong biaya gaji dan operasional harian."
+            },
+            {
+                img: "gambar/lantai-basah.jpg",
+                imgDesc: "Gambar lantai kantor yang basah sedang dipel namun tidak ada papan peringatan (rambu)",
+                text: "Berdasarkan gambar, identifikasi risiko bahaya K3 yang paling mungkin terjadi pada area tersebut!",
+                options: ["Karyawan berisiko tinggi terpeleset", "Suhu ruangan menjadi dingin", "Lantai menjadi cepat rusak", "Udara menjadi sangat lembab"],
+                answer: "Karyawan berisiko tinggi terpeleset",
+                explanation: "Tanpa rambu 'Awas Lantai Basah', area tersebut menjadi zona rawan kecelakaan tergelincir bagi pekerja lain."
+            },
+            {
+                text: "Bahan mentah sering tiba terlambat dari pemasok, membuat produksi terhenti. Keputusan dalam evaluasi SCM?",
+                options: ["Mengevaluasi kinerja armada logistik", "Biarkan karena hal biasa", "Minta pelanggan terus maklum", "Kurangi jumlah produksi barang"],
+                answer: "Mengevaluasi kinerja armada logistik",
+                explanation: "Keterlambatan input menandakan ada masalah di sisi hulu (upstream SCM) yang harus dianalisis akar masalahnya."
+            },
+            {
+                text: "Ruang penyimpanan dokumen kantor sangat penuh. Apa tindakan implementasi 'Rapi' (Seiton) yang benar?",
+                options: ["Menyortir dan memberi label", "Membakar semua dokumen tersebut", "Memindahkan ke bawah meja", "Membiarkan berserakan di lantai"],
+                answer: "Menyortir dan memberi label",
+                explanation: "Rapi berarti menempatkan barang pada tempatnya dan melabelinya agar mudah ditemukan saat dibutuhkan."
+            },
+            {
+                text: "Survei kepuasan klien menunjukkan staf *front office* kurang ramah. Solusi manajerial berkelanjutannya?",
+                options: ["Memberikan pelatihan pelayanan prima", "Memotong gaji bulan tersebut", "Memutasikan ke divisi lain", "Menegur kasar di depan umum"],
+                answer: "Memberikan pelatihan pelayanan prima",
+                explanation: "Kualitas layanan bergantung pada SDM. Pelatihan *Service Excellence* (Pelayanan Prima) adalah solusi peningkatan kapasitas."
+            },
+            {
+                text: "Menjelang akhir tahun, pesanan layanan administrasi naik tajam. Bagaimana respons manajemen operasional?",
+                options: ["Mengoptimalkan seluruh kapasitas produksi", "Menolak semua pesanan baru", "Mengurangi jam kerja karyawan", "Menutup kantor sementara waktu"],
+                answer: "Mengoptimalkan seluruh kapasitas produksi",
+                explanation: "Manajemen harus mampu melakukan *capacity planning* (lembur, tambah alat) untuk memenuhi lonjakan permintaan."
+            },
+            {
+                img: "gambar/jadwal-piket.jpg",
+                imgDesc: "Gambar papan jadwal piket kebersihan yang dibiarkan kosong berdebu",
+                text: "Berdasarkan gambar, kegagalan sistem 5R di kantor tersebut paling menonjol pada aspek apa?",
+                options: ["Lemahnya komitmen sikap rajin", "Tidak ada alat kebersihan", "Ruangan terlalu luas dibersihkan", "Petugas kebersihan sedang cuti"],
+                answer: "Lemahnya komitmen sikap rajin",
+                explanation: "Jadwal yang diabaikan menunjukkan tidak ada disiplin atau kebiasaan ('Rajin' / Shitsuke) yang terbentuk."
+            },
+            {
+                text: "Sistem ventilasi kantor buruk sehingga udara pengap. Dampak langsung terkait aspek K3?",
+                options: ["Menurunkan konsentrasi kerja staf", "Meningkatkan kecepatan mengetik staf", "Menghemat tagihan listrik bulanan", "Memperpanjang usia peralatan kantor"],
+                answer: "Menurunkan konsentrasi kerja staf",
+                explanation: "Sirkulasi udara buruk mengurangi asupan oksigen ke otak, memicu kantuk dan menurunkan fokus kerja."
+            },
+            {
+                text: "Instruksi dari pimpinan sering berbeda saat sampai di level bawah. Perbaikan komunikasi kantor terbaik?",
+                options: ["Menggunakan memo tertulis resmi", "Mengandalkan penyampaian dari mulut", "Menempelkan di dinding luar", "Membahas di grup santai"],
+                answer: "Menggunakan memo tertulis resmi",
+                explanation: "Komunikasi tertulis mencegah distorsi pesan dan bertindak sebagai bukti administratif yang sah."
+            },
+            {
+                text: "Sering terjadi selisih antara data persediaan sistem dengan fisik barang. Tindakan pengendaliannya?",
+                options: ["Memperketat pencatatan inventaris barang", "Menuduh staf gudang mencuri", "Membeli barang pengganti segera", "Menghapus data barang hilang"],
+                answer: "Memperketat pencatatan inventaris barang",
+                explanation: "Selisih barang diatasi dengan melakukan *stock opname* rutin dan mendisiplinkan prosedur pencatatan keluar-masuk."
+            },
+            {
+                text: "Seorang karyawan terus melanggar Standar Operasional Prosedur (SOP) meski telah diajarkan. Tindakan manajerialnya?",
+                options: ["Memberikan teguran secara bertahap", "Membiarkan agar tidak stres", "Menaikkan gaji sebagai bujukan", "Memecat tanpa surat peringatan"],
+                answer: "Memberikan teguran secara bertahap",
+                explanation: "Fungsi disiplin manajerial mengharuskan sanksi diberikan secara progresif (lisan, tertulis SP1, SP2, dst)."
+            }
+        ];
+
+        // Unique Key untuk LocalStorage agar tidak tumpang tindih
+        const HISTORY_KEY = 'history_MPLB-K10-S1-B1-HOTS';
+
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let studentName = "";
+        let studentClass = "";
+        let userAnswers = [];
+
+        // Fisher-Yates Shuffle
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Render History Table pada saat muat
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+            const tbody = document.getElementById('history-body');
+            tbody.innerHTML = '';
+            if (history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4">Belum ada riwayat kuis.</td></tr>';
+                return;
+            }
+            history.forEach(item => {
+                tbody.innerHTML += `<tr>
+                    <td>${item.name}</td>
+                    <td>${item.kelas}</td>
+                    <td><strong>${item.score}</strong></td>
+                    <td>${item.time}</td>
+                </tr>`;
+            });
+        }
+        renderHistory();
+
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const classInput = document.getElementById('student-class').value.trim();
+
+            if (!nameInput || !classInput) {
+                alert("Harap masukkan Nama Lengkap dan Kelas Anda!");
+                return;
+            }
+
+            studentName = nameInput;
+            studentClass = classInput;
+            score = 0;
+            currentQuestionIndex = 0;
+            userAnswers = new Array(sourceQuestions.length).fill(null);
+
+            // Copy and shuffle questions
+            quizQuestions = shuffleArray(JSON.parse(JSON.stringify(sourceQuestions)));
+
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = quizQuestions[currentQuestionIndex];
+            
+            document.getElementById('question-number').innerText = `Soal ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('current-score').innerText = score;
+            
+            // Render Image
+            const imgEl = document.getElementById('q-image');
+            const imgDescEl = document.getElementById('q-img-desc');
+            if (q.img) {
+                imgEl.src = q.img;
+                imgDescEl.innerText = q.imgDesc;
+                imgEl.style.display = 'block';
+                imgDescEl.style.display = 'block';
+            } else {
+                imgEl.style.display = 'none';
+                imgDescEl.style.display = 'none';
+            }
+
+            document.getElementById('question-text').innerText = q.text;
+
+            const optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = '';
+            
+            document.getElementById('explanation-box').style.display = 'none';
+
+            // Shuffle options for this display
+            const shuffledOptions = shuffleArray([...q.options]);
+
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                
+                // If already answered previously
+                if (userAnswers[currentQuestionIndex]) {
+                    btn.disabled = true;
+                    if (opt === q.answer) btn.classList.add('correct');
+                    if (opt === userAnswers[currentQuestionIndex].selected && opt !== q.answer) btn.classList.add('wrong');
+                } else {
+                    btn.onclick = () => selectOption(btn, opt, q);
+                }
+                optContainer.appendChild(btn);
+            });
+
+            // Show explanation if already answered
+            if (userAnswers[currentQuestionIndex]) {
+                showExplanation(q.explanation);
+                document.getElementById('btn-next').disabled = false;
+            } else {
+                document.getElementById('btn-next').disabled = true;
+            }
+
+            // Button Prev visibility
+            document.getElementById('btn-prev').style.visibility = currentQuestionIndex === 0 ? 'hidden' : 'visible';
+            
+            // Update Next button text on last question
+            const nextBtn = document.getElementById('btn-next');
+            if (currentQuestionIndex === quizQuestions.length - 1) {
+                nextBtn.innerText = "Selesai Kuis";
+            } else {
+                nextBtn.innerText = "Soal Selanjutnya";
+            }
+        }
+
+        function selectOption(btnEl, selectedText, qObj) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = selectedText === qObj.answer;
+            if (isCorrect) {
+                btnEl.classList.add('correct');
+                score += (100 / quizQuestions.length); // Skor proporsional
+            } else {
+                btnEl.classList.add('wrong');
+                // Highlight the correct one
+                buttons.forEach(b => {
+                    if (b.innerText === qObj.answer) b.classList.add('correct');
+                });
+            }
+
+            // Save state
+            userAnswers[currentQuestionIndex] = { selected: selectedText };
+            document.getElementById('current-score').innerText = Math.round(score);
+
+            showExplanation(qObj.explanation);
+            document.getElementById('btn-next').disabled = false;
+        }
+
+        function showExplanation(text) {
+            const box = document.getElementById('explanation-box');
+            box.innerText = "Pembahasan: " + text;
+            box.style.display = 'block';
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+            
+            const finalScoreVal = Math.round(score);
+            document.getElementById('res-name').innerText = studentName;
+            document.getElementById('res-class').innerText = studentClass;
+            document.getElementById('final-score').innerText = finalScoreVal;
+
+            // Save to LocalStorage
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+            const now = new Date();
+            const timeStr = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()} ${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            history.unshift({ name: studentName, kelas: studentClass, score: finalScoreVal, time: timeStr });
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        }
+    </script>
+</body>
+</html>

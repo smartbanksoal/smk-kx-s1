@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis HOTS: Koding & Kecerdasan Artifisial</title>
+    <style>
+        /* Desain Umum & Anti Copy-Paste */
+        :root {
+            --primary: #4e54c8;
+            --secondary: #8f94fb;
+            --dark: #1a1a2e;
+            --text: #333;
+            --light: #fff;
+            --correct: #28a745;
+            --wrong: #dc3545;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none; /* Proteksi anti copy-paste */
+            -webkit-user-select: none;
+        }
+        .header {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border-radius: 0 0 15px 15px;
+            margin-bottom: 20px;
+        }
+        .container {
+            flex: 1;
+            width: 90%;
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            background: var(--light);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        /* Layar Login */
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            color: white;
+        }
+        .btn-start { background-color: var(--primary); }
+        .btn-start:hover { background-color: #3b4096; }
+        .btn-home { background-color: #f39c12; margin-bottom: 20px;}
+        .btn-home:hover { background-color: #d68910; }
+        
+        /* Riwayat Skor */
+        .history-container {
+            margin-top: 20px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .history-item {
+            border-bottom: 1px solid #ccc;
+            padding: 5px 0;
+            font-size: 0.9rem;
+        }
+
+        /* Area Kuis */
+        .quiz-screen { display: none; }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #f1f2f6;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .question-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .option-btn {
+            background-color: #e2e8f0;
+            color: #333;
+            text-align: left;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .option-btn:hover:not(:disabled) { background-color: #cbd5e1; }
+        .option-btn.correct { background-color: var(--correct); color: white; }
+        .option-btn.wrong { background-color: var(--wrong); color: white; }
+        
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e0f2fe;
+            border-left: 5px solid #0ea5e9;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        .nav-btn { background-color: #64748b; }
+        .nav-btn:hover { background-color: #475569; }
+
+        /* Footer */
+        .footer {
+            background-color: var(--dark);
+            color: #aaa;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+        .footer a {
+            color: #4da8da;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body oncontextmenu="return false;"> <div class="header" id="header-title">
+        Kode Soal: KKA-K10-S1-B1-HOTS
+    </div>
+
+    <div class="container">
+        <div id="login-screen" class="login-screen">
+            <h2 style="text-align: center; color: var(--primary);">Selamat Datang di Ujian Kompetensi</h2>
+            <div class="input-group">
+                <label for="nama">Nama Lengkap:</label>
+                <input type="text" id="nama" placeholder="Masukkan nama Anda..." autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label for="kelas">Kelas:</label>
+                <input type="text" id="kelas" placeholder="Masukkan kelas Anda (contoh: X-1)..." autocomplete="off">
+            </div>
+            <button class="btn-start" onclick="startQuiz()">Mulai Kuis</button>
+            
+            <button class="btn-home" onclick="window.location.href='../index.html'">Kembali ke Home</button>
+            
+            <div class="history-container">
+                <h3>Riwayat Skor</h3>
+                <div id="history-list">Belum ada riwayat.</div>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="quiz-screen">
+            <div class="status-bar">
+                <span id="q-counter">Soal: 1 / 25</span>
+                <span id="score-display">Skor Sementara: 0</span>
+            </div>
+            
+            <img id="q-image" class="question-image" src="" alt="Gambar ilustrasi soal">
+            <div id="q-text" class="question-text">Teks soal akan muncul di sini.</div>
+            
+            <div id="options-container" class="options-grid">
+                </div>
+
+            <div id="explanation-box" class="explanation"></div>
+
+            <div class="navigation">
+                <button id="btn-prev" class="nav-btn" onclick="prevQuestion()" style="visibility: hidden;">Sebelumnya</button>
+                <button id="btn-next" class="nav-btn" onclick="nextQuestion()" style="display: none;">Selanjutnya</button>
+                <button id="btn-finish" class="btn-start" onclick="finishQuiz()" style="display: none;">Selesai Kuis</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="quiz-screen" style="text-align: center;">
+            <h2 style="color: var(--primary);">Kuis Selesai!</h2>
+            <h1 id="final-score" style="font-size: 3rem; color: var(--correct); margin: 10px 0;">100</h1>
+            <p id="result-message"></p>
+            <button class="btn-start" onclick="location.reload()" style="margin-top: 20px;">Tutup & Kembali ke Awal</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        &copy; <span id="year"></span> Oleh: Dwi Endrasto<br>
+        Produk ini asli jika didapatkan/dibeli melalui <a href="https://lynk.id/smartbanksoal" target="_blank">https://lynk.id/smartbanksoal</a>
+    </div>
+
+    <script>
+        // Update Tahun Otomatis
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Kunci unik untuk LocalStorage agar tidak bentrok
+        const STORAGE_KEY = "history_KKA_K10_S1_B1_HOTS";
+
+        // Mencegah Copy Paste
+        document.addEventListener('copy', (e) => { e.preventDefault(); return false; });
+        document.addEventListener('cut', (e) => { e.preventDefault(); return false; });
+        document.addEventListener('paste', (e) => { e.preventDefault(); return false; });
+
+        // Database Soal (25 Soal, 5 bergambar)
+        // Panjang kata tiap pilihan jawaban disamakan sesuai instruksi.
+        const soalDatabase = [
+            // --- 5 SOAL BERGAMBAR ---
+            {
+                img: "gambar/soal1_diagram_ai.jpg",
+                alt: "Diagram alur sistem deteksi wajah AI",
+                q: "Perhatikan diagram sistem deteksi wajah di atas. Sistem memisahkan proses menjadi: input sensor, ekstraksi fitur, dan klasifikasi data. Pendekatan berpikir komputasional apa yang diterapkan pada desain arsitektur sistem ini?",
+                options: ["Pembuatan abstraksi sistem", "Pengenalan pola algoritma", "Dekomposisi masalah kompleks", "Evaluasi sistem artifisial"],
+                answer: "Dekomposisi masalah kompleks",
+                explanation: "Dekomposisi adalah proses memecah masalah atau sistem yang kompleks (seperti deteksi wajah) menjadi bagian-bagian yang lebih kecil dan mudah dikelola (sensor, ekstraksi, klasifikasi)."
+            },
+            {
+                img: "gambar/soal2_pola_data.jpg",
+                alt: "Grafik anomali data transaksi keuangan",
+                q: "Model AI menganalisis grafik transaksi harian di atas dan menandai titik merah sebagai penipuan. Keterampilan komputasional apa yang paling dominan digunakan oleh mesin dalam skenario ini?",
+                options: ["Mencari pola tersembunyi", "Membangun langkah algoritma", "Menyederhanakan data visual", "Memecah modul transaksi"],
+                answer: "Mencari pola tersembunyi",
+                explanation: "Pattern recognition (pengenalan pola) digunakan oleh AI untuk mengenali tren normal dan mengidentifikasi anomali (titik merah) yang menyimpang dari pola tersebut."
+            },
+            {
+                img: "gambar/soal3_flowchart_robot.jpg",
+                alt: "Flowchart navigasi robot pembersih ruangan",
+                q: "Berdasarkan flowchart pergerakan otomatis robot di atas, jika sensor menabrak tembok (kondisi True), robot memutar balik. Flowchart ini merupakan representasi langsung dari pilar...",
+                options: ["Desain pemikiran algoritma", "Analisis abstraksi jaringan", "Pencarian pola pergerakan", "Pemecahan modul hardware"],
+                answer: "Desain pemikiran algoritma",
+                explanation: "Flowchart adalah representasi visual dari algoritma, yaitu urutan langkah-langkah logis untuk menyelesaikan masalah (dalam hal ini, navigasi robot)."
+            },
+            {
+                img: "gambar/soal4_abstraksi_peta.jpg",
+                alt: "Peta digital aplikasi ride-hailing",
+                q: "Aplikasi ojek online hanya menampilkan garis rute, lokasi driver, dan estimasi waktu tanpa memperlihatkan detail bangunan di sekitar. Konsep berpikir komputasional apa yang diterapkan aplikasi ini?",
+                options: ["Pemilahan data abstraksi", "Penguraian masalah rute", "Penemuan pola lalu-lintas", "Penyusunan langkah jalan"],
+                answer: "Pemilahan data abstraksi",
+                explanation: "Abstraksi berfokus pada informasi yang penting (rute, driver) dan mengabaikan detail yang tidak relevan (bentuk bangunan) untuk menyelesaikan masalah dengan efisien."
+            },
+            {
+                img: "gambar/soal5_smart_home.jpg",
+                alt: "Ilustrasi integrasi IoT pada Smart Home",
+                q: "Gambar menunjukkan integrasi lampu, AC, dan kunci pintu ke sistem pusat AI. Jika suhu luar panas, AI otomatis menyalakan AC. Pendekatan simulasi penyelesaian masalah ini sangat bergantung pada...",
+                options: ["Logika keputusan algoritma", "Penghapusan detail sistem", "Pemecahan perangkat keras", "Pengelompokan pola kabel"],
+                answer: "Logika keputusan algoritma",
+                explanation: "Sistem otomatisasi mengandalkan algoritma berbasis kondisi (If-Then-Else) di mana sensor memberikan input, dan algoritma menentukan aksi sistem AI."
+            },
+            // --- 20 SOAL TEKS HOTS ---
+            {
+                q: "Seorang siswa membuat program AI untuk merekomendasikan buku. Ia mengabaikan warna sampul dan fokus pada genre serta penulis. Tindakan ini disebut...",
+                options: ["Proses abstraksi informasi", "Proses dekomposisi data", "Proses algoritma sistem", "Proses pengenalan pola"],
+                answer: "Proses abstraksi informasi",
+                explanation: "Mengabaikan detail yang tidak relevan (warna sampul) dan fokus pada data utama (genre, penulis) adalah definisi dari abstraksi."
+            },
+            {
+                q: "Saat melatih model Machine Learning, developer memberikan ribuan foto kucing dan anjing agar sistem bisa membedakannya. Sistem ini belajar melalui...",
+                options: ["Identifikasi pola visual", "Pemecahan modul gambar", "Penyusunan kode manual", "Pengabaian fitur utama"],
+                answer: "Identifikasi pola visual",
+                explanation: "Machine learning membedakan objek dengan cara mengenali pola-pola spesifik (bentuk telinga, tekstur bulu) dari kumpulan data besar."
+            },
+            {
+                q: "Tim programmer diminta membuat aplikasi e-commerce. Mereka membaginya menjadi tim UI/UX, tim database, dan tim pembayaran. Ini merupakan contoh dari...",
+                options: ["Penerapan metode dekomposisi", "Penerapan metode abstraksi", "Penerapan metode algoritma", "Penerapan metode observasi"],
+                answer: "Penerapan metode dekomposisi",
+                explanation: "Membagi proyek besar (aplikasi e-commerce) menjadi bagian-bagian yang lebih kecil dan spesifik (UI, DB, Pembayaran) adalah bentuk dekomposisi."
+            },
+            {
+                q: "Chatbot layanan pelanggan merespon keluhan berdasarkan kata kunci yang diketik pengguna. Aturan 'Jika kata kunci = rusak, maka balas = garansi' adalah bentuk...",
+                options: ["Susunan instruksi algoritma", "Buangan data abstraksi", "Pemisahan sistem layanan", "Pengelompokan tipe klien"],
+                answer: "Susunan instruksi algoritma",
+                explanation: "Aturan kondisional IF-THEN merupakan dasar dari pembentukan algoritma dalam memproses logika program."
+            },
+            {
+                q: "Dalam sistem parkir pintar berbasis AI, kamera hanya membaca plat nomor dan mengabaikan warna atau jenis mobil. Keuntungan dari abstraksi ini adalah...",
+                options: ["Mempercepat proses komputasi", "Memperindah tampilan antarmuka", "Memperbanyak penyimpanan data", "Memperlambat kinerja server"],
+                answer: "Mempercepat proses komputasi",
+                explanation: "Dengan membuang informasi yang tidak perlu, beban pemrosesan data oleh sistem AI menjadi jauh lebih ringan dan cepat."
+            },
+            {
+                q: "AI generatif seperti ChatGPT mampu menyusun kalimat yang masuk akal karena telah menganalisis miliaran teks sebelumnya. Ia menebak kata selanjutnya menggunakan...",
+                options: ["Pengenalan pola bahasa", "Dekomposisi struktur teks", "Abstraksi makna leksikal", "Algoritma pencarian acak"],
+                answer: "Pengenalan pola bahasa",
+                explanation: "Large Language Models (LLM) bekerja dengan mengenali pola probabilitas kata-kata yang sering muncul bersamaan dalam data pelatihannya."
+            },
+            {
+                q: "Sebuah pabrik menggunakan robot AI untuk memilah buah. Proses pemilahan dari tahap scan kamera hingga penjepit hidrolik dirancang dengan...",
+                options: ["Langkah algoritma sekuensial", "Analisis pola tak beraturan", "Dekomposisi struktur pasar", "Abstraksi warna buah-buahan"],
+                answer: "Langkah algoritma sekuensial",
+                explanation: "Proses industri berurutan langkah demi langkah secara logis mewakili penerapan algoritma sekuensial."
+            },
+            {
+                q: "Seorang analis data menemukan bahwa penjualan es krim selalu naik bersamaan dengan penjualan kacamata hitam. Penemuan ini merupakan hasil dari proses...",
+                options: ["Pengenalan pola korelasi", "Penyusunan urutan instruksi", "Pemecahan masalah kompleks", "Penyederhanaan informasi awal"],
+                answer: "Pengenalan pola korelasi",
+                explanation: "Menemukan hubungan (korelasi) antara dua set data yang tampaknya berbeda adalah penerapan pattern recognition."
+            },
+            {
+                q: "Untuk mengoptimalkan rute pengiriman paket, sistem AI mengabaikan nama jalan dan hanya menghitung jarak koordinat antar titik. Sistem ini menggunakan...",
+                options: ["Fokus abstraksi spasial", "Proses dekomposisi jalan", "Langkah algoritma semu", "Polarisasi data koordinat"],
+                answer: "Fokus abstraksi spasial",
+                explanation: "Menyederhanakan peta menjadi sekumpulan node dan jarak koordinat (mengabaikan nama/visual jalan) adalah proses abstraksi."
+            },
+            {
+                q: "Ketika terjadi error pada sistem pendaftaran online sekolah, teknisi memeriksa server, database, dan jaringan secara terpisah. Teknisi tersebut menerapkan...",
+                options: ["Prinsip kerja dekomposisi", "Prinsip kerja abstraksi", "Prinsip kerja penyesuaian", "Prinsip kerja penjadwalan"],
+                answer: "Prinsip kerja dekomposisi",
+                explanation: "Mengisolasi masalah dengan memecah sistem menjadi komponen-komponen penyusunnya (server, DB, jaringan) adalah dekomposisi."
+            },
+            {
+                q: "Algoritma rekomendasi YouTube terus menampilkan video koding karena pengguna baru saja menonton tutorial Python. Sistem AI ini memanfaatkan...",
+                options: ["Analisis pola kebiasaan", "Pemecahan modul video", "Penyembunyian data resolusi", "Penyusunan skrip terpusat"],
+                answer: "Analisis pola kebiasaan",
+                explanation: "Sistem rekomendasi bekerja dengan mengenali pola perilaku tontonan pengguna untuk memprediksi minat mereka."
+            },
+            {
+                q: "Dalam merancang game edukasi, Anda menentukan aturan skor: +10 untuk benar, -5 untuk salah. Penetapan aturan baku ini termasuk dalam pilar...",
+                options: ["Desain instruksi algoritma", "Pemilahan data abstraksi", "Pendeteksian pola bermain", "Pemisahan karakter level"],
+                answer: "Desain instruksi algoritma",
+                explanation: "Aturan permainan (rules/logic) direpresentasikan dalam bentuk algoritma yang akan dieksekusi oleh mesin."
+            },
+            {
+                q: "Sistem pendeteksi spam memilah email masuk. Jika terdapat banyak kata 'gratis' dan 'hadiah', email ditandai sebagai spam. Ini adalah contoh simulasi dari...",
+                options: ["Pengenalan pola teks", "Abstraksi alamat email", "Dekomposisi server masuk", "Algoritma pengiriman acak"],
+                answer: "Pengenalan pola teks",
+                explanation: "Sistem mengenali pola kemunculan kata kunci tertentu yang sering digunakan dalam email penipuan/spam."
+            },
+            {
+                q: "Menghitung rata-rata nilai siswa satu kelas membutuhkan langkah: jumlahkan semua nilai, lalu bagi dengan jumlah siswa. Langkah tersebut dinamakan...",
+                options: ["Implementasi urutan algoritma", "Implementasi metode abstraksi", "Implementasi teknik penguraian", "Implementasi deteksi kesamaan"],
+                answer: "Implementasi urutan algoritma",
+                explanation: "Langkah-langkah matematis yang terstruktur untuk mencapai sebuah solusi adalah definisi dari algoritma."
+            },
+            {
+                q: "Saat menganalisis kegagalan panen, sistem cerdas memfokuskan komputasi pada tingkat kelembapan dan curah hujan, tanpa memproses jenis alat tani. Ini disebut...",
+                options: ["Menerapkan abstraksi data", "Menerapkan algoritma tanam", "Menerapkan penguraian tanah", "Menerapkan pencocokan pola"],
+                answer: "Menerapkan abstraksi data",
+                explanation: "Memfilter data penyebab yang paling relevan dan membuang detail yang tidak berpengaruh langsung adalah abstraksi."
+            },
+            {
+                q: "Membuat rencana perayaan ulang tahun sekolah menjadi lebih mudah jika dibagi menjadi seksi acara, konsumsi, dan perlengkapan. Hal ini meniru konsep...",
+                options: ["Penyelesaian secara dekomposisi", "Penyelesaian secara berurutan", "Penyelesaian dengan abstraksi", "Penyelesaian analisis kesamaan"],
+                answer: "Penyelesaian secara dekomposisi",
+                explanation: "Memecah tugas besar menjadi bagian/seksi kecil yang dapat dikerjakan secara paralel adalah dekomposisi."
+            },
+            {
+                q: "Pendeteksi plagiarisme membandingkan struktur kalimat dalam esai siswa dengan dokumen di internet. Sistem ini sangat bergantung pada kemampuan...",
+                options: ["Pencocokan pola dokumen", "Penyusunan urutan algoritma", "Pengabaian kalimat pelengkap", "Pemecahan paragraf tunggal"],
+                answer: "Pencocokan pola dokumen",
+                explanation: "Mendeteksi kesamaan urutan kata dan struktur sintaksis antar dokumen adalah bagian dari pattern matching/recognition."
+            },
+            {
+                q: "Sebuah program navigasi cerdas tidak hanya memberikan rute, tetapi memperbarui rute secara real-time berdasarkan kemacetan. Kecerdasan ini merupakan integrasi dari...",
+                options: ["Algoritma dinamis adaptif", "Abstraksi peta tradisional", "Dekomposisi sistem jalan", "Pengenalan pengguna jalan"],
+                answer: "Algoritma dinamis adaptif",
+                explanation: "Algoritma yang bisa merespon dan beradaptasi terhadap perubahan data (real-time traffic) menunjukkan integrasi AI tingkat lanjut."
+            },
+            {
+                q: "Aplikasi diagnosis medis berbasis AI meminta input gejala pengguna, mencocokkannya dengan basis data penyakit, lalu mencetak hasil. Urutan ini melambangkan...",
+                options: ["Proses berpikir algoritmik", "Proses pengabaian penyakit", "Proses pemecahan sel tubuh", "Proses penyatuan pola gen"],
+                answer: "Proses berpikir algoritmik",
+                explanation: "Alur kerja sistem dari Input -> Proses (pencocokan) -> Output (hasil) adalah standar implementasi algoritma program."
+            },
+            {
+                q: "Menulis kode HTML/CSS dasar untuk mendesain antarmuka kuis interaktif tanpa memikirkan bahasa server (backend) merupakan analogi dari penerapan konsep...",
+                options: ["Fokus abstraksi antarmuka", "Pemecahan algoritma server", "Pencarian pola desain web", "Penjabaran kode secara rinci"],
+                answer: "Fokus abstraksi antarmuka",
+                explanation: "Memisahkan perhatian (separation of concerns) dengan hanya berfokus pada front-end dan mengabaikan kompleksitas back-end adalah bentuk abstraksi dalam rekayasa perangkat lunak."
+            }
+        ];
+
+        let userName = "";
+        let userClass = "";
+        let shuffledQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = []; // Menyimpan state jawaban per soal
+
+        // Inisialisasi Riwayat Skor saat halaman dimuat
+        loadHistory();
+
+        function loadHistory() {
+            const historyList = document.getElementById("history-list");
+            let histories = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            
+            if(histories.length > 0) {
+                historyList.innerHTML = "";
+                // Tampilkan dari yang terbaru
+                histories.reverse().forEach(h => {
+                    historyList.innerHTML += `<div class="history-item">
+                        <strong>${h.nama}</strong> (${h.kelas}) - Skor: ${h.skor}/100 <br>
+                        <small style="color:#777;">${h.waktu}</small>
+                    </div>`;
+                });
+            }
+        }
+
+        function saveHistory(skor) {
+            let histories = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            let date = new Date();
+            let timeString = date.toLocaleDateString('id-ID') + " " + date.toLocaleTimeString('id-ID');
+            
+            histories.push({
+                nama: userName,
+                kelas: userClass,
+                skor: skor,
+                waktu: timeString
+            });
+            
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(histories));
+        }
+
+        function startQuiz() {
+            userName = document.getElementById('nama').value.trim();
+            userClass = document.getElementById('kelas').value.trim();
+
+            if(!userName || !userClass) {
+                alert("Mohon isi Nama Lengkap dan Kelas terlebih dahulu!");
+                return;
+            }
+
+            // Acak urutan soal
+            shuffledQuestions = soalDatabase.sort(() => Math.random() - 0.5).map(q => ({
+                ...q,
+                // Acak opsi jawaban per soal
+                shuffledOptions: [...q.options].sort(() => Math.random() - 0.5)
+            }));
+
+            // Reset state
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = new Array(25).fill(null); 
+            
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = shuffledQuestions[currentQuestionIndex];
+            
+            // Update Status Bar
+            document.getElementById('q-counter').textContent = `Soal: ${currentQuestionIndex + 1} / 25`;
+            
+            // Render Gambar (jika ada)
+            const imgEl = document.getElementById('q-image');
+            if(q.img) {
+                imgEl.src = q.img;
+                imgEl.alt = q.alt;
+                imgEl.style.display = "block";
+            } else {
+                imgEl.style.display = "none";
+            }
+
+            // Render Teks Soal
+            document.getElementById('q-text').textContent = q.q;
+
+            // Render Pilihan Jawaban
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = "";
+            
+            q.shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.textContent = opt;
+                
+                // Jika soal ini sudah pernah dijawab (saat klik "Sebelumnya")
+                if(userAnswers[currentQuestionIndex]) {
+                    btn.disabled = true;
+                    if(opt === q.answer) {
+                        btn.classList.add('correct');
+                    } else if (opt === userAnswers[currentQuestionIndex].selected && !userAnswers[currentQuestionIndex].isCorrect) {
+                        btn.classList.add('wrong');
+                    }
+                } else {
+                    btn.onclick = () => selectAnswer(btn, opt, q.answer, q.explanation);
+                }
+                
+                optionsContainer.appendChild(btn);
+            });
+
+            // Tampilkan Pembahasan jika sudah dijawab
+            const explanationBox = document.getElementById('explanation-box');
+            if(userAnswers[currentQuestionIndex]) {
+                explanationBox.innerHTML = `<strong>Pembahasan:</strong> ${q.explanation}`;
+                explanationBox.style.display = "block";
+            } else {
+                explanationBox.style.display = "none";
+            }
+
+            updateNavButtons();
+        }
+
+        function selectAnswer(btn, selectedOpt, correctOpt, explanation) {
+            // Matikan semua tombol opsi
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = selectedOpt === correctOpt;
+            
+            if(isCorrect) {
+                btn.classList.add('correct');
+                score += 4; // 25 soal x 4 = 100
+            } else {
+                btn.classList.add('wrong');
+                // Cari tombol yang benar dan warnai hijau
+                buttons.forEach(b => {
+                    if(b.textContent === correctOpt) b.classList.add('correct');
+                });
+            }
+
+            // Simpan riwayat jawaban siswa
+            userAnswers[currentQuestionIndex] = {
+                selected: selectedOpt,
+                isCorrect: isCorrect
+            };
+
+            // Update skor sementara
+            document.getElementById('score-display').textContent = `Skor Sementara: ${score}`;
+
+            // Tampilkan pembahasan
+            const explanationBox = document.getElementById('explanation-box');
+            explanationBox.innerHTML = `<strong>Pembahasan:</strong> ${explanation}`;
+            explanationBox.style.display = "block";
+
+            updateNavButtons();
+        }
+
+        function updateNavButtons() {
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnFinish = document.getElementById('btn-finish');
+
+            // Tombol Previous
+            btnPrev.style.visibility = (currentQuestionIndex > 0) ? "visible" : "hidden";
+
+            // Pastikan tombol next/finish hanya muncul jika soal saat ini sudah dijawab
+            const isAnswered = userAnswers[currentQuestionIndex] !== null;
+
+            if(isAnswered) {
+                if(currentQuestionIndex < 24) {
+                    btnNext.style.display = "block";
+                    btnFinish.style.display = "none";
+                } else {
+                    btnNext.style.display = "none";
+                    btnFinish.style.display = "block";
+                }
+            } else {
+                btnNext.style.display = "none";
+                btnFinish.style.display = "none";
+            }
+        }
+
+        function nextQuestion() {
+            if(currentQuestionIndex < 24) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if(currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            saveHistory(score);
+            
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            document.getElementById('final-score').textContent = score;
+            
+            let message = "";
+            if(score >= 85) message = "Luar biasa! Pemahaman Anda tentang Berpikir Komputasional dan AI sangat sangat baik.";
+            else if(score >= 70) message = "Bagus! Anda sudah memahami sebagian besar konsep.";
+            else message = "Tetap semangat! Pelajari lagi konsep dekomposisi, abstraksi, pengenalan pola, dan algoritma.";
+            
+            document.getElementById('result-message').textContent = message;
+        }
+    </script>
+</body>
+</html>

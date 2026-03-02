@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBS SmartBankSoal - Kelas X Semester 1</title>
+    <style>
+        /* === PENGATURAN WARNA & FONT DASAR === */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #db2777;
+            --bg-color: #f1f5f9;
+            --text-main: #1e293b;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* user-select: none; membantu mencegah teks di-blok/highlight */
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            user-select: none; 
+            -webkit-user-select: none;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* === AREA BANNER === */
+        .banner-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px 20px 0 20px;
+        }
+        
+        .banner-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            object-fit: cover;
+            /* Kamu bisa mengatur tinggi spesifik di sini jika perlu */
+            max-height: 300px; 
+        }
+
+        /* === AREA KONTEN UTAMA === */
+        .main-content {
+            flex: 1;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .main-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sub-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 40px;
+        }
+
+        /* === AREA KELOMPOK TOMBOL === */
+        .button-group-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .group-title {
+            font-size: 1.2rem;
+            color: #475569;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            text-align: left;
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        /* Desain Tombol */
+        .btn-soal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 20px;
+            background-color: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+            border: 2px solid transparent;
+        }
+
+        .btn-soal:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Variasi Warna Tombol */
+        .btn-mplb { background-color: #0284c7; box-shadow: 0 4px 6px rgba(2, 132, 199, 0.2); }
+        .btn-mplb:hover { background-color: #0369a1; }
+
+        .btn-pancasila { background-color: #dc2626; box-shadow: 0 4px 6px rgba(220, 38, 38, 0.2); }
+        .btn-pancasila:hover { background-color: #b91c1c; }
+
+        .btn-koding { background-color: #7c3aed; box-shadow: 0 4px 6px rgba(124, 58, 237, 0.2); }
+        .btn-koding:hover { background-color: #6d28d9; }
+
+        /* === FOOTER === */
+        footer {
+            background-color: #1e293b;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 25px 20px;
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        footer p { margin: 5px 0; }
+        
+        footer .hak-cipta {
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        footer a.store-link {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a.store-link:hover { text-decoration: underline; }
+
+        /* Responsif untuk layar HP kecil */
+        @media (max-width: 600px) {
+            .main-title { font-size: 1.5rem; }
+            .sub-title { font-size: 1rem; }
+            .btn-soal { font-size: 0.9rem; padding: 12px 15px; }
+        }
+    </style>
+</head>
+
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+
+    <div class="banner-container">
+        <img src="baner-sbs.png" alt="Banner SBS SmartBankSoal">
+    </div>
+
+    <main class="main-content">
+        <h1 class="main-title">SBS SmartBankSoal</h1>
+        <h2 class="sub-title">Kelas X - Semester 1</h2>
+
+        <div class="button-group-card">
+            <h3 class="group-title">Daftar Modul Ujian / Soal</h3>
+            
+            <div class="buttons-container">
+                <a href="soal/MPLB-K10-S1-B1-HOTS.html" class="btn-soal btn-mplb">
+                    💼 Manajemen Perkantoran dan Layanan Bisnis
+                </a>
+
+                <a href="soal/PNC-K10-S1-B1-HOTS.html" class="btn-soal btn-pancasila">
+                    🦅 Pancasila
+                </a>
+
+                <a href="soal/KKA-K10-S1-B1-HOTS.html" class="btn-soal btn-koding">
+                    💻 Koding dan Kecerdasan Artifisial
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p class="hak-cipta">&copy; <span id="tahunTerkini"></span> Oleh : Dwi Endrasto - hak cipta dilindungi</p>
+        <p>Produk ini asli jika didapatkan/dibeli melalui <a href="https://lynk.id/smartbanksoal" target="_blank" class="store-link">https://lynk.id/smartbanksoal</a></p>
+    </footer>
+
+    <script>
+        // Mengisi tahun secara otomatis di footer
+        document.getElementById("tahunTerkini").textContent = new Date().getFullYear();
+
+        // Mencegah penggunaan kombinasi keyboard seperti Ctrl+C, Ctrl+U (View Source), Ctrl+S (Save)
+        document.addEventListener('keydown', function(event) {
+            // Mencegah F12 (Developer Tools)
+            if (event.key === 'F12') {
+                event.preventDefault();
+            }
+            // Mencegah Ctrl+kombinasi
+            if (event.ctrlKey) {
+                if (event.key === 'u' || event.key === 'U' || // View Source
+                    event.key === 'c' || event.key === 'C' || // Copy
+                    event.key === 's' || event.key === 'S' || // Save
+                    event.key === 'p' || event.key === 'P' || // Print
+                    event.key === 'a' || event.key === 'A')   // Select All
+                {
+                    event.preventDefault();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
